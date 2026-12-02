@@ -1,5 +1,20 @@
 # Session log
 
+### [2026-12-02 18:20] — Paredes premium: madera, Vista (paisaje día/noche) y texturas mejoradas
+
+- **Proyecto:** `picture-rail-gallery`.
+- **Decisiones:**
+  - Texturas en `styles/walls.css`, generadas con `scripts/generate-walls.py` (`python3 scripts/generate-walls.py styles/walls.css`). Solo CSS y SVG en línea, sin imágenes remotas.
+  - Las capas de nube son una sola imagen a pantalla completa, para evitar costuras de mosaico.
+  - Mejoras: estuco veneciano; concreto con poros, paneles biselados y amarres (variante oscura propia); ladrillo con mosaico de 512×240, caras variadas y mortero hundido.
+  - Nuevas: Wood (listones de roble, nogal en oscuro) y Vista (ventanal con montañas, lago y reflejo). De día es un amanecer con neblina; de noche, luna, aurora, estrellas en tres capas que parpadean y estrella fugaz.
+  - Geometría del paisaje determinista (`lib/vista-scene.ts`), igual en servidor y cliente.
+  - Las animaciones solo mueven opacity y transform y respetan `prefers-reduced-motion`.
+  - Velo de lectura difuso detrás del encabezado y del pie en las paredes con textura.
+- **Rendimiento:** 60 fps sin frames perdidos en todas las paredes (p95 ≈ 17 ms).
+- **Pruebas:** 16/16 (6 unitarias nuevas), 48/48 con `--repeat-each 3`. Componente y demo intactos.
+- **Pendiente:** autorización para GitHub/Vercel.
+
 ### [2026-12-02 17:55] — Ambiente de galería (paredes + After hours)
 
 - **Proyecto:** `picture-rail-gallery`.

@@ -118,6 +118,25 @@ test.describe("Gallery ambience", () => {
   });
 });
 
+test.describe("Gallery walls", () => {
+  test("every wall renders without console or hydration errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/");
+    const room = page.locator("[data-gallery-room]");
+    for (const wall of ["Plaster", "Concrete", "Brick", "Wood", "Vista", "Gallery"]) {
+      await page.getByRole("radio", { name: wall }).click();
+      await expect(room).toHaveAttribute("data-wall", wall.toLowerCase());
+    }
+    await page.getByRole("radio", { name: "Vista" }).click();
+    await expect(page.locator("[data-vista]")).toBeVisible();
+    await page.getByRole("button", { name: "After hours" }).click();
+    await expect(room).toHaveClass(/\bdark\b/);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe("Picture Rail Gallery on mobile", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -132,5 +151,16 @@ test.describe("Picture Rail Gallery on mobile", () => {
     await dots.nth(4).click();
     await expect(dots.nth(4)).toHaveAttribute("aria-current", "true");
     await expect(page.locator('[aria-live="polite"]')).toContainText("Still Lake");
+  });
+
+  test("the ambience dock fits beside the theme toggle", async ({ page }) => {
+    await page.goto("/");
+    const dock = await page.locator("[data-ambience-dock]").boundingBox();
+    const toggle = await page.getByRole("button", { name: "Toggle dark mode" }).boundingBox();
+    expect(dock).not.toBeNull();
+    expect(toggle).not.toBeNull();
+    if (!dock || !toggle) return;
+    expect(dock.x).toBeGreaterThanOrEqual(0);
+    expect(dock.x + dock.width).toBeLessThan(toggle.x - 8);
   });
 });

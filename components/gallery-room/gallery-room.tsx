@@ -7,6 +7,7 @@ import type { WallId } from "@/lib/gallery-ambience";
 import { runRootTransition } from "@/lib/view-transition";
 
 import { AmbienceDock } from "./ambience-dock";
+import { VistaScene } from "./vista-scene";
 
 const WALL_FADE = { keyframes: [{ opacity: 0 }, { opacity: 1 }], duration: 700, easing: "cubic-bezier(.22,.85,.3,1)" };
 // Las luces de sala se apagan más despacio que un cambio de pared, como un dimmer real.
@@ -35,9 +36,11 @@ export function GalleryRoom({ children }: GalleryRoomProps) {
       data-gallery-room
       data-wall={wall}
       data-night={night || undefined}
-      className={`relative isolate w-full bg-background text-foreground [&_[data-picture-demo]]:bg-transparent [&_[data-slot=picture-rail-gallery]]:bg-transparent ${night ? "dark" : ""}`}
+      className={`relative isolate w-full bg-background text-foreground [&_[data-picture-demo]]:bg-transparent [&_[data-slot=picture-rail-gallery]]:bg-transparent ${wall === "gallery" ? "" : "room-legible"} ${night ? "dark" : ""}`}
     >
-      <div aria-hidden="true" className={`wall-${wall} pointer-events-none absolute inset-0 -z-10`} />
+      <div aria-hidden="true" className={`wall-${wall} pointer-events-none absolute inset-0 -z-10`}>
+        {wall === "vista" && <VistaScene />}
+      </div>
       {night && <div aria-hidden="true" className="room-night-shade pointer-events-none absolute inset-0 -z-10" />}
       <AmbienceDock wall={wall} night={night} onWallChange={changeWall} onNightChange={changeNight} />
       {children}

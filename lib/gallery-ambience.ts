@@ -3,6 +3,8 @@ export const WALLS = [
   { id: "plaster", label: "Plaster" },
   { id: "concrete", label: "Concrete" },
   { id: "brick", label: "Brick" },
+  { id: "wood", label: "Wood" },
+  { id: "vista", label: "Vista" },
 ] as const;
 
 export type WallId = (typeof WALLS)[number]["id"];
