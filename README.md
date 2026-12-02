@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Picture Rail Gallery
 
-## Getting Started
+A gallery wall you can rearrange, right on the page. A faithful Next.js integration of the
+[Picture Rail Gallery](https://21st.dev/?preview=%2F%40dhxwhy%2Fcomponents%2Fpicture-rail-gallery)
+component by **dhxwhy** on 21st.dev.
 
-First, run the development server:
+Frames hang from brass hooks on a picture rail. Brush along the rail to light a print, drag one to
+slide it along (it pushes its neighbours and swings like a pendulum), click it to lift it into a
+detail view and turn it over to read the gallery label on the back.
+
+![Desktop](docs/screenshots/local-1440.png)
+
+## Features
+
+- Physics simulation with springs, inertia, frame-to-frame collisions, rail-end stops and pendulum swing.
+- Hover lift with 3D tilt, glass glare, a warm picture light, a gold wash and dimming of the other prints.
+- Detail dialog with a flight animation, a front/back flip (buttons, arrow keys or drag) and the return animation.
+- Carousel mode with swipe and dots on narrow screens.
+- Accessible: roving tabindex, ←/→/Home/End on the rail, `aria-live` caption, focus trapped inside
+  the dialog, focus returned on close, and `prefers-reduced-motion` support.
+- No runtime dependencies beyond `react` and `react-dom`.
+
+## Stack
+
+| Tool | Version |
+| --- | --- |
+| Next.js (App Router, Turbopack) | 16.5.0 |
+| React / React DOM | 19.3.1 |
+| TypeScript (`strict`) | 5.9.3 |
+| Tailwind CSS | 4.3.3 |
+| shadcn CLI | 4.23.1 |
+| ESLint | 10.16.0 |
+| Playwright | 1.65.2 |
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run test:e2e` | Playwright end-to-end tests (builds and serves on port 3100) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run `npx playwright install chromium` once before the first e2e run.
 
-## Learn More
+## Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+├─ layout.tsx                       # html.light + system font, like the official preview
+├─ page.tsx                         # renders the demo
+└─ globals.css                      # theme tokens copied 1:1 from the preview
+components/
+├─ ui/picture-rail-gallery.tsx      # the component, copied verbatim
+└─ picture-rail-gallery-demo.tsx    # the demo, copied verbatim
+e2e/gallery.spec.ts                 # Playwright tests
+docs/screenshots/                   # side-by-side captures: official preview vs. this project
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Fidelity
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The component and demo files are unmodified copies of the originals. The theme (`:root` / `.dark`
+tokens), the font stack and the light theme class were taken from the live preview using
+[REA](https://github.com/morluto/rea). Screenshot comparisons against the preview show identical pixels for
+the rail, the open detail and the back of a print (with motion reduced, so the states are deterministic).
 
-## Deploy on Vercel
+## Credits
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Component design and code by [dhxwhy](https://21st.dev/@dhxwhy) on 21st.dev. Artwork images are served from
+`cdn.21st.dev`.
