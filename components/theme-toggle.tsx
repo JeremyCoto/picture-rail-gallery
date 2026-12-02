@@ -3,6 +3,8 @@
 import { useTheme } from "next-themes";
 import type { MouseEvent } from "react";
 
+import { runRootTransition } from "@/lib/view-transition";
+
 const REVEAL_DURATION_MS = 650;
 const REVEAL_EASING = "cubic-bezier(.22,.85,.3,1)";
 const SUN_RAYS = [0, 45, 90, 135, 180, 225, 270, 315] as const;
@@ -16,17 +18,10 @@ function applyThemeClass(theme: Theme) {
   root.style.colorScheme = theme;
 }
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-/** Círculo que se expande desde el botón hasta cubrir la esquina más lejana del viewport. */
-function revealFrom(x: number, y: number) {
+/** Círculo que se expande desde (x, y) hasta cubrir la esquina más lejana del viewport. */
+function circleReveal(x: number, y: number): Keyframe[] {
   const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-  document.documentElement.animate(
-    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-    { duration: REVEAL_DURATION_MS, easing: REVEAL_EASING, pseudoElement: "::view-transition-new(root)" },
-  );
+  return [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${radius}px at ${x}px ${y}px)` }];
 }
 
 export function ThemeToggle() {
@@ -34,21 +29,19 @@ export function ThemeToggle() {
 
   const toggle = (event: MouseEvent<HTMLButtonElement>) => {
     const next: Theme = resolvedTheme === "dark" ? "light" : "dark";
-    const commit = () => {
-      applyThemeClass(next);
-      setTheme(next);
-    };
-
-    if (!document.startViewTransition || prefersReducedMotion()) {
-      commit();
-      return;
-    }
-
     const box = event.currentTarget.getBoundingClientRect();
-    const transition = document.startViewTransition(commit);
-    transition.ready
-      .then(() => revealFrom(box.left + box.width / 2, box.top + box.height / 2))
-      .catch((error: unknown) => console.error("Theme transition failed", error));
+
+    runRootTransition(
+      () => {
+        applyThemeClass(next);
+        setTheme(next);
+      },
+      {
+        keyframes: circleReveal(box.left + box.width / 2, box.top + box.height / 2),
+        duration: REVEAL_DURATION_MS,
+        easing: REVEAL_EASING,
+      },
+    );
   };
 
   return (

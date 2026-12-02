@@ -1,0 +1,46 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+import { useAmbience } from "@/hooks/use-ambience";
+import type { WallId } from "@/lib/gallery-ambience";
+import { runRootTransition } from "@/lib/view-transition";
+
+import { AmbienceDock } from "./ambience-dock";
+
+const WALL_FADE = { keyframes: [{ opacity: 0 }, { opacity: 1 }], duration: 700, easing: "cubic-bezier(.22,.85,.3,1)" };
+// Las luces de sala se apagan más despacio que un cambio de pared, como un dimmer real.
+const LIGHTS_FADE = { keyframes: [{ opacity: 0 }, { opacity: 1 }], duration: 1100, easing: "cubic-bezier(.45,0,.2,1)" };
+
+interface GalleryRoomProps {
+  children: ReactNode;
+}
+
+/**
+ * Sala alrededor del Picture Rail Gallery: acabado de pared y modo "after hours".
+ * No modifica el componente: solo vuelve transparentes sus fondos para que se vea la pared
+ * y, de noche, aplica los tokens .dark a esta sala.
+ */
+export function GalleryRoom({ children }: GalleryRoomProps) {
+  const { ambience, setWall, setNight } = useAmbience();
+  const { wall, night } = ambience;
+
+  const changeWall = (next: WallId) => {
+    if (next !== wall) runRootTransition(() => setWall(next), WALL_FADE);
+  };
+  const changeNight = (next: boolean) => runRootTransition(() => setNight(next), LIGHTS_FADE);
+
+  return (
+    <div
+      data-gallery-room
+      data-wall={wall}
+      data-night={night || undefined}
+      className={`relative isolate w-full bg-background text-foreground [&_[data-picture-demo]]:bg-transparent [&_[data-slot=picture-rail-gallery]]:bg-transparent ${night ? "dark" : ""}`}
+    >
+      <div aria-hidden="true" className={`wall-${wall} pointer-events-none absolute inset-0 -z-10`} />
+      {night && <div aria-hidden="true" className="room-night-shade pointer-events-none absolute inset-0 -z-10" />}
+      <AmbienceDock wall={wall} night={night} onWallChange={changeWall} onNightChange={changeNight} />
+      {children}
+    </div>
+  );
+}

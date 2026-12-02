@@ -1,5 +1,13 @@
 # Session log
 
+### [2026-12-02 17:55] — Ambiente de galería (paredes + After hours)
+
+- **Proyecto:** `picture-rail-gallery`.
+- **Decisiones:** capa `GalleryRoom` alrededor del componente (sin modificarlo), con 4 acabados de pared CSS/SVG (Gallery, Plaster, Concrete, Brick) y modo After hours con tokens `.dark` locales, viñeta y luz cálida de riel. Crossfade con la View Transitions API (700 ms pared, 1100 ms luces). Dock con radiogroup accesible (flechas, Home/End) y lámpara de latón. Estado persistido en localStorage vía `useSyncExternalStore` con validación.
+- **Skills usadas:** frontend-design y make-interfaces-feel-better (ya instaladas; no se descargaron skills externas).
+- **Resultado:** lint y tsc sin errores, e2e 8/8. Con pared Gallery y luces encendidas se ve como el original.
+- **Pendiente:** autorización para GitHub/Vercel.
+
 ### [2026-12-02 17:40] — Toggle claro/oscuro premium
 
 - **Proyecto:** `picture-rail-gallery`.

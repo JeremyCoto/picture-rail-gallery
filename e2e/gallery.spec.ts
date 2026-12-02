@@ -91,6 +91,33 @@ test.describe("Theme toggle", () => {
   });
 });
 
+test.describe("Gallery ambience", () => {
+  test("wall finish and after-hours mode apply and survive a reload", async ({ page }) => {
+    await page.goto("/");
+    const room = page.locator("[data-gallery-room]");
+    await expect(room).toHaveAttribute("data-wall", "gallery");
+
+    await page.getByRole("radio", { name: "Concrete" }).click();
+    await expect(room).toHaveAttribute("data-wall", "concrete");
+    await expect(page.getByRole("radio", { name: "Concrete" })).toHaveAttribute("aria-checked", "true");
+
+    await page.keyboard.press("ArrowRight");
+    await expect(room).toHaveAttribute("data-wall", "brick");
+    await expect(page.getByRole("radio", { name: "Brick" })).toBeFocused();
+
+    const night = page.getByRole("button", { name: "After hours" });
+    await night.click();
+    await expect(night).toHaveAttribute("aria-pressed", "true");
+    await expect(room).toHaveClass(/\bdark\b/);
+
+    await page.reload();
+    await expect(room).toHaveAttribute("data-wall", "brick");
+    await expect(room).toHaveClass(/\bdark\b/);
+    // El componente sigue funcionando dentro de la sala.
+    await expect(page.locator("[data-frame]")).toHaveCount(8);
+  });
+});
+
 test.describe("Picture Rail Gallery on mobile", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
