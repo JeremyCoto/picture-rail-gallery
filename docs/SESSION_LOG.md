@@ -1,5 +1,12 @@
 # Session log
 
+### [2026-12-02 17:40] — Toggle claro/oscuro premium
+
+- **Proyecto:** `picture-rail-gallery`.
+- **Decisiones:** `next-themes` (ThemeProvider, tema por defecto claro como la preview, persistido en localStorage). Botón sol↔luna con morph SVG (ícono derivado de la clase `.dark`, sin desajuste de hidratación) y revelado circular con la View Transitions API. Respeta `prefers-reduced-motion`.
+- **Componente original intacto.** e2e 7/7.
+- **Pendiente:** elegir features premium; autorización para GitHub/Vercel.
+
 ### [2026-12-02 17:06] — Replicar Picture Rail Gallery de 21st.dev con REA
 
 - **Proyecto:** `picture-rail-gallery` (Next.js 16.5, React 19.3, Tailwind 4.3, TypeScript strict).

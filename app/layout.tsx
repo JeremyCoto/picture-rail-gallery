@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeToggle } from "@/components/theme-toggle";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,8 +12,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="light">
-      <body>{children}</body>
+    // next-themes escribe la clase del tema en <html> antes de hidratar.
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <ThemeToggle />
+          {children}
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

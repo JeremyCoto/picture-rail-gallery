@@ -115,6 +115,13 @@
   --sidebar-ring: oklch(55.6% 0 0);
 }
 
+/* Cambio de tema: el nuevo tema se revela con un círculo animado desde el botón (ver theme-toggle.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

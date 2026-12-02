@@ -74,6 +74,23 @@ test.describe("Picture Rail Gallery", () => {
   });
 });
 
+test.describe("Theme toggle", () => {
+  test("switches to dark mode and remembers it after a reload", async ({ page }) => {
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).toHaveClass(/\blight\b/);
+
+    await page.getByRole("button", { name: "Toggle dark mode" }).click();
+    await expect(html).toHaveClass(/\bdark\b/);
+
+    await page.reload();
+    await expect(html).toHaveClass(/\bdark\b/);
+
+    await page.getByRole("button", { name: "Toggle dark mode" }).click();
+    await expect(html).toHaveClass(/\blight\b/);
+  });
+});
+
 test.describe("Picture Rail Gallery on mobile", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
