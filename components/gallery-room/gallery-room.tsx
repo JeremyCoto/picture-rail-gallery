@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { useAmbience } from "@/hooks/use-ambience";
 import type { WallId } from "@/lib/gallery-ambience";
@@ -25,6 +25,19 @@ interface GalleryRoomProps {
 export function GalleryRoom({ children }: GalleryRoomProps) {
   const { ambience, setWall, setNight } = useAmbience();
   const { wall, night } = ambience;
+
+  // La vista de detalle del cuadro vive en un portal fuera de esta sala: se le comunica la pared
+  // y la noche por atributos en <html> (ver styles/gallery-detail.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.galleryWall = wall;
+    if (night) root.dataset.galleryNight = "";
+    else delete root.dataset.galleryNight;
+    return () => {
+      delete root.dataset.galleryWall;
+      delete root.dataset.galleryNight;
+    };
+  }, [wall, night]);
 
   const changeWall = (next: WallId) => {
     if (next !== wall) runRootTransition(() => setWall(next), WALL_FADE);

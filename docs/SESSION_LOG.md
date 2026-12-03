@@ -1,5 +1,15 @@
 # Session log
 
+### [2026-12-02 19:10] — Vista realista, cuadro abierto sobre la pared elegida, regreso sin corte
+- Proyecto: picture-rail-gallery. Componente y demo originales intactos (git diff limpio).
+- Vista de día rehecha como atardecer fotográfico: nubes volumétricas por ruido fractal (vientre encendido), sol poniéndose sobre agua abierta con camino de destellos, montañas a contraluz con bruma de valle, pradera a contraluz con hierba de puntas doradas, aves, grano de película y viñeta.
+- Vista de noche: Vía Láctea, luna con cráteres, aurora en dos capas animadas, lago con reflejos, luciérnagas. Quitados los montantes (las 2 rayas divisorias) y la franja oscura diagonal.
+- Fix: el reflejo del lago compartía transform con su clipPath y pintaba un velo lila sobre el cielo.
+- Detalle del cuadro: GalleryRoom publica data-gallery-wall / data-gallery-night en <html>; styles/gallery-detail.css vuelve cristal el velo (solo paredes ≠ gallery), ficha en panel de vidrio, tokens oscuros en After hours.
+- Regreso sin corte: el riel se oculta solo mientras el velo tiene opacity-100; reaparece en 240 ms y está completo antes de que el cuadro aterrice (560 ms). Cubierto por e2e.
+- Rendimiento: 60 fps, 0 frames > 33 ms (atardecer y cuadro abierto). Tests: 19 (76/76 con --repeat-each 4).
+- Pendiente: autorización para GitHub/Vercel. Detalle original del componente: los cordeles aparecen al aterrizar (requiere tocar el componente; no hecho).
+
 ### [2026-12-02 18:20] — Paredes premium: madera, Vista (paisaje día/noche) y texturas mejoradas
 
 - **Proyecto:** `picture-rail-gallery`.

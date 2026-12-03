@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { DEFAULT_AMBIENCE, isWallId, parseAmbience, WALLS } from "../lib/gallery-ambience";
-import { createRandom, ridgePath, starField, VISTA_WIDTH } from "../lib/vista-scene";
+import { auroraRibbon, createRandom, dotPath, fireflies, grassPath, milkyWay, ridgePath, rollingHill, starField, VISTA_HEIGHT, VISTA_WIDTH } from "../lib/vista-scene";
 
 // Pruebas unitarias de la lógica pura (no abren el navegador).
 test.describe("parseAmbience", () => {
@@ -44,6 +44,32 @@ test.describe("vista geometry", () => {
       expect(star.y).toBeGreaterThanOrEqual(0);
       expect(star.y).toBeLessThanOrEqual(560);
       expect([0, 1, 2]).toContain(star.layer);
+    }
+  });
+
+  test("rolling hills stay within their amplitude and grass grows on their edge", () => {
+    const hill = rollingHill({ seed: 47, base: 852, amplitude: 38 });
+    for (let x = 0; x <= VISTA_WIDTH; x += 25) {
+      expect(Math.abs(hill.yAt(x) - 852)).toBeLessThanOrEqual(38);
+    }
+    expect(hill.path.endsWith(`L${VISTA_WIDTH},${VISTA_HEIGHT} Z`)).toBe(true);
+    const grass = grassPath({ seed: 9, hill, spacing: 8, minHeight: 10, maxHeight: 30 });
+    expect(grass).toBe(grassPath({ seed: 9, hill, spacing: 8, minHeight: 10, maxHeight: 30 }));
+    expect(grass).not.toMatch(/NaN|Infinity/);
+  });
+
+  test("night details are deterministic and well formed", () => {
+    const band = milkyWay(77, 100, { x: 80, y: 600 }, { x: 1560, y: 40 }, 80);
+    expect(band).toEqual(milkyWay(77, 100, { x: 80, y: 600 }, { x: 1560, y: 40 }, 80));
+    expect(dotPath([{ x: 1, y: 2 }, { x: 3, y: 4 }])).toBe("M1 2h0M3 4h0");
+    const ribbon = auroraRibbon({ seed: 101, base: 520, height: 230, amplitude: 38 });
+    expect(ribbon.startsWith("M0,")).toBe(true);
+    expect(ribbon.endsWith(" Z")).toBe(true);
+    expect(ribbon).not.toMatch(/NaN/);
+    for (const fly of fireflies(17, 18)) {
+      expect(fly.left).toBeGreaterThanOrEqual(0);
+      expect(fly.left).toBeLessThanOrEqual(100);
+      expect(fly.duration).toBeGreaterThan(0);
     }
   });
 });

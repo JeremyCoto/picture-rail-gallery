@@ -2,8 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../styles/walls.css";
+@import "../styles/gallery-detail.css";
 
-@custom-variant dark (&:is(.dark *));
+/* La vista de detalle (portal en <body>) también es "oscura" cuando la sala está en After hours. */
+@custom-variant dark (&:is(.dark *, html[data-gallery-night] [role="dialog"]:has([data-figure]) *));
 
 /* La preview oficial usa la pila tipográfica del sistema (sin webfont). */
 @theme inline {
@@ -82,7 +84,8 @@
   --sidebar-ring: oklch(70.8% 0 0);
 }
 
-.dark {
+.dark,
+html[data-gallery-night] [role="dialog"]:has([data-figure]) {
   --background: oklch(14.5% 0 0);
   --foreground: oklch(98.5% 0 0);
   --card: oklch(20.5% 0 0);

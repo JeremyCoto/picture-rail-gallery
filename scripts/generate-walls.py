@@ -142,14 +142,21 @@ css = f'''/*
       oklch(0.31 0.04 48);
   }}
 
+  /* Grano fotográfico del ventanal: tesela pequeña de ruido, sin coste de red. */
+  [data-vista] {{
+    --vista-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  }}
+
   /* Vista: base del ventanal (la escena SVG va encima); también sirve de muestra en el selector. */
   .wall-vista {{
-    background: linear-gradient(168deg, transparent 56%, #7d91a1 57% 70%, #56697a 71%),
-      linear-gradient(to bottom, #cddfeb, #f4e6d6 62%, #e9edf0);
+    background: radial-gradient(40% 30% at 74% 62%, #fff1c4, transparent 70%),
+      linear-gradient(170deg, transparent 60%, #9a6588 61% 70%, #4f7d2a 71%),
+      linear-gradient(to bottom, #2a4585, #b9739d 40%, #fbac64 58%, #ffd487);
   }}
   .dark .wall-vista {{
-    background: linear-gradient(168deg, transparent 56%, #17213b 57% 70%, #0b1226 71%),
-      linear-gradient(to bottom, #040813, #0c1834 62%, #0a1022);
+    background: radial-gradient(14% 10% at 72% 26%, #f4f1e4, transparent 70%),
+      linear-gradient(170deg, transparent 60%, #1c2c58 61% 70%, #0a1414 71%),
+      linear-gradient(to bottom, #01030b, #0e2149 50%, #2a8f8a 66%, #0b1730);
   }}
 
   /* Velo de lectura: halo difuso del color de fondo tras el encabezado y el pie del componente. */
@@ -181,6 +188,28 @@ css = f'''/*
 @keyframes vista-drift {{
   from {{ transform: translate3d(-4%, 0, 0); }}
   to {{ transform: translate3d(4%, 0, 0); }}
+}}
+
+@keyframes vista-aurora {{
+  from {{ transform: translate3d(-1.5%, 0, 0) scaleY(0.94); opacity: 0.7; }}
+  to {{ transform: translate3d(1.5%, 0, 0) scaleY(1.05); opacity: 1; }}
+}}
+
+@keyframes vista-firefly {{
+  0%, 100% {{ transform: translate3d(0, 0, 0); opacity: 0; }}
+  25% {{ opacity: 0.95; }}
+  50% {{ transform: translate3d(var(--fly-x), var(--fly-y), 0); opacity: 0.35; }}
+  75% {{ opacity: 1; }}
+}}
+
+@keyframes vista-flight {{
+  from {{ transform: translate3d(-12vw, 0, 0); }}
+  to {{ transform: translate3d(112vw, -48px, 0); }}
+}}
+
+@keyframes vista-flap {{
+  0%, 100% {{ transform: scaleY(1); }}
+  50% {{ transform: scaleY(0.55); }}
 }}
 
 @keyframes vista-meteor {{

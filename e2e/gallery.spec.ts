@@ -135,6 +135,71 @@ test.describe("Gallery walls", () => {
     await expect(room).toHaveClass(/\bdark\b/);
     expect(errors).toEqual([]);
   });
+
+  test("the opened print sits on the chosen wall, and the plain wall keeps the original veil", async ({ page }) => {
+    await page.goto("/");
+    const rail = page.locator('[data-slot="picture-rail-gallery"]');
+    const veil = page.locator('[role="dialog"] > [aria-hidden="true"]').first();
+
+    // Pared original: velo casi opaco, el riel sigue visible detrás (paridad con el componente).
+    await page.locator('[data-frame="2"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(rail).toHaveCSS("opacity", "1");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+
+    // Vista: el riel se desvanece y el velo se vuelve cristal fino sobre el paisaje.
+    await page.getByRole("radio", { name: "Vista" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-gallery-wall", "vista");
+    await page.locator('[data-frame="2"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(rail).toHaveCSS("opacity", "0");
+    const alpha = await veil.evaluate((node) => {
+      const probe = document.createElement("canvas").getContext("2d");
+      if (!probe) return 1;
+      probe.fillStyle = getComputedStyle(node).backgroundColor;
+      probe.fillRect(0, 0, 1, 1);
+      return (probe.getImageData(0, 0, 1, 1).data[3] ?? 255) / 255;
+    });
+    expect(alpha).toBeLessThan(0.3);
+
+    // Regreso sin corte: el riel ya es visible mientras el cuadro sigue volando hacia su sitio.
+    await page.waitForTimeout(800);
+    const returning = await page.evaluate(async () => {
+      const rail = document.querySelector('[data-slot="picture-rail-gallery"]');
+      const veilNode = document.querySelector<HTMLElement>('[role="dialog"] > [aria-hidden="true"]');
+      if (!rail || !veilNode) return null;
+      veilNode.click();
+      // Opacidad más alta que alcanza el riel antes de que el diálogo (y su cuadro en vuelo) se desmonte.
+      let peak = 0;
+      await new Promise<void>((resolve) => {
+        const sample = () => {
+          if (!document.querySelector('[role="dialog"]')) return resolve();
+          peak = Math.max(peak, Number(getComputedStyle(rail).opacity));
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      });
+      return peak;
+    });
+    expect(returning).toBeGreaterThan(0.9);
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await page.locator('[data-frame="2"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+
+    // After hours: la ficha del cuadro toma los tokens oscuros aunque el tema global sea claro.
+    await page.keyboard.press("Escape");
+    await expect(rail).toHaveCSS("opacity", "1");
+    await page.getByRole("button", { name: "After hours" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-gallery-night", "");
+    await page.locator('[data-frame="2"]').focus();
+    await page.keyboard.press("Enter");
+    const heading = page.getByRole("dialog").getByRole("heading", { name: "Dune Field" });
+    await expect(heading).toHaveCSS("color", /oklch\(0\.985|rgb\(250, 250, 250\)|lab\(98/);
+  });
 });
 
 test.describe("Picture Rail Gallery on mobile", () => {
