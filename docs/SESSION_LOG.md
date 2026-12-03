@@ -1,5 +1,13 @@
 # Session log
 
+### [2026-12-02 19:45] — Controles instantáneos: sin latencia ni clics perdidos
+- Medido en Chrome real: clic→inicio del cambio 22–40 ms; clic→pintado 56–72 ms (modo dev). 0 long tasks.
+- Transiciones acortadas con salida rápida (expo-out): tema 650→380 ms, pared 700→280 ms, luces 1100→360 ms, ícono sol/luna 500→260 ms.
+- Bug: clics rápidos se perdían (durante una View Transition Chrome manda el puntero a <html>) y saltar/iniciar otra transición en ese momento tumbaba el renderer. Fix en lib/view-transition.ts: con transición activa el cambio se aplica directo (la capa nueva es en vivo) y el clic se reentrega al control bajo el puntero (por caja de layout).
+- Bug: la etiqueta "Wall · X" cambiaba de ancho y desplazaba los círculos bajo el cursor; ahora ancho fijo (grid apilado).
+- Theme toggle calcula el siguiente tema sobre la intención (ref), no sobre estado React aún no actualizado.
+- Nueva e2e "Instant controls": ráfaga a 40 ms en tema/paredes/luces → estado final exacto, sin crash, sin desplazamiento. 60/60 con --repeat-each 3.
+
 ### [2026-12-02 19:10] — Vista realista, cuadro abierto sobre la pared elegida, regreso sin corte
 - Proyecto: picture-rail-gallery. Componente y demo originales intactos (git diff limpio).
 - Vista de día rehecha como atardecer fotográfico: nubes volumétricas por ruido fractal (vientre encendido), sol poniéndose sobre agua abierta con camino de destellos, montañas a contraluz con bruma de valle, pradera a contraluz con hierba de puntas doradas, aves, grano de película y viñeta.

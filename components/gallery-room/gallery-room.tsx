@@ -9,9 +9,9 @@ import { runRootTransition } from "@/lib/view-transition";
 import { AmbienceDock } from "./ambience-dock";
 import { VistaScene } from "./vista-scene";
 
-const WALL_FADE = { keyframes: [{ opacity: 0 }, { opacity: 1 }], duration: 700, easing: "cubic-bezier(.22,.85,.3,1)" };
-// Las luces de sala se apagan más despacio que un cambio de pared, como un dimmer real.
-const LIGHTS_FADE = { keyframes: [{ opacity: 0 }, { opacity: 1 }], duration: 1100, easing: "cubic-bezier(.45,0,.2,1)" };
+const WALL_FADE = { keyframes: [{ opacity: 0 }, { opacity: 1 }], duration: 280, easing: "cubic-bezier(.16,1,.3,1)" };
+// Respuesta inmediata: la mayor parte del cambio ocurre en el primer fotograma tras el clic.
+const LIGHTS_FADE = { keyframes: [{ opacity: 0 }, { opacity: 1 }], duration: 360, easing: "cubic-bezier(.16,1,.3,1)" };
 
 interface GalleryRoomProps {
   children: ReactNode;

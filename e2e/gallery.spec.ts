@@ -202,6 +202,48 @@ test.describe("Gallery walls", () => {
   });
 });
 
+test.describe("Instant controls", () => {
+  test("rapid clicks on theme, walls and lights all apply, without freezing or shifting targets", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("crash", () => errors.push("renderer crashed"));
+    await page.goto("/");
+    const room = page.locator("[data-gallery-room]");
+    // Medir con el panel ya asentado (tiene una entrada animada).
+    await page.locator("[data-ambience-dock]").evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
+    const controls = {
+      theme: page.getByRole("button", { name: "Toggle dark mode" }),
+      lights: page.getByRole("button", { name: "After hours" }),
+      plaster: page.getByRole("radio", { name: "Plaster" }),
+      concrete: page.getByRole("radio", { name: "Concrete" }),
+      brick: page.getByRole("radio", { name: "Brick" }),
+    };
+    const centre = async (control: (typeof controls)[keyof typeof controls]) => {
+      const box = await control.boundingBox();
+      if (!box) throw new Error("control not visible");
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const points = {
+      theme: await centre(controls.theme),
+      lights: await centre(controls.lights),
+      plaster: await centre(controls.plaster),
+      concrete: await centre(controls.concrete),
+      brick: await centre(controls.brick),
+    };
+    // Clics a 40 ms: cada uno cae en plena transición del anterior.
+    for (const name of ["theme", "plaster", "theme", "concrete", "lights", "theme", "brick"] as const) {
+      await page.mouse.click(points[name].x, points[name].y);
+      await page.waitForTimeout(40);
+    }
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    await expect(room).toHaveAttribute("data-wall", "brick");
+    await expect(room).toHaveAttribute("data-night", "true");
+    // Los círculos no se desplazan aunque cambie el nombre de la pared.
+    expect(await centre(controls.plaster)).toEqual(points.plaster);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe("Picture Rail Gallery on mobile", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 

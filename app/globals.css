@@ -126,6 +126,11 @@ html[data-gallery-night] [role="dialog"]:has([data-figure]) {
   mix-blend-mode: normal;
 }
 
+/* Durante la transición los clics atraviesan la capa animada: ningún control queda bloqueado. */
+::view-transition {
+  pointer-events: none;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

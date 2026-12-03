@@ -43,7 +43,18 @@ export function AmbienceDock({ wall, night, onWallChange, onNightChange }: Ambie
     >
       <p className="mr-2 hidden whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground sm:block">
         Wall <span aria-hidden="true" className="mx-1 opacity-50">·</span>
-        <span key={current.id} className="inline-block text-foreground animate-in fade-in duration-300 motion-reduce:animate-none">{current.label}</span>
+        {/* Ancho fijo (el del nombre más largo): los círculos nunca se desplazan bajo el cursor. */}
+        <span className="inline-grid text-foreground">
+          {WALLS.map((item) => (
+            <span
+              key={item.id}
+              aria-hidden={item.id !== current.id}
+              className={`[grid-area:1/1] ${item.id === current.id ? "animate-in fade-in duration-200 motion-reduce:animate-none" : "invisible"}`}
+            >
+              {item.label}
+            </span>
+          ))}
+        </span>
       </p>
 
       <div role="radiogroup" aria-label="Wall finish" className="flex items-center" onKeyDown={onKeyDown}>
